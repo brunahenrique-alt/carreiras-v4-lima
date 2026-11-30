@@ -1,0 +1,13 @@
+{
+  "name": "carreiras-v4-lima",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LP de Carreiras da V4 Lima & Co, com prévia de link por vaga",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
