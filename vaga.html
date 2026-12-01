@@ -382,7 +382,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     var salvo = JSON.parse(localStorage.getItem(K) || "null");
     if(salvo && Date.now() - salvo.ts > 30*864e5) salvo = null;
     var ref = document.referrer && document.referrer.indexOf(location.host) < 0 ? document.referrer.slice(0,300) : "";
-    if(tem || !salvo){
+    var semOrigem = salvo && !salvo.referrer && !P.some(function(k){ return salvo[k]; });
+    if(tem || !salvo || (ref && semOrigem)){
       novo.pagina_entrada = (location.pathname + location.search).slice(0,300);
       novo.referrer = ref; novo.ts = Date.now();
       localStorage.setItem(K, JSON.stringify(novo));
@@ -390,9 +391,35 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }catch(e){}
   window.v4Origem = function(){
     try{ var o = JSON.parse(localStorage.getItem(K) || "{}"), r = {};
-      P.concat(["pagina_entrada","referrer"]).forEach(function(k){ r[k] = o[k] || ""; }); return r;
+      P.concat(["pagina_entrada","referrer"]).forEach(function(k){ r[k] = o[k] || ""; });
+      r.origem = rotulo(r); return r;
     }catch(e){ return {}; }
   };
+  /* Origem legível para a planilha (coluna "Origem") */
+  function rotulo(o){
+    var N = { linkedin:"LinkedIn", instagram:"Instagram", ig:"Instagram", facebook:"Facebook", fb:"Facebook",
+      whatsapp:"WhatsApp", wpp:"WhatsApp", zap:"WhatsApp", google:"Google", indeed:"Indeed", inhire:"InHire",
+      email:"E-mail", "e-mail":"E-mail", site:"Site V4", indicacao:"Indicação", "busca-ativa":"Busca ativa",
+      hunting:"Busca ativa", busca:"Busca ativa", glassdoor:"Glassdoor", gupy:"Gupy", tiktok:"TikTok", youtube:"YouTube" };
+    var cap = function(v){ v = String(v).replace(/[-_]+/g," ").trim(); return v.charAt(0).toUpperCase() + v.slice(1); };
+    if(o.utm_source){
+      var s = o.utm_source.toLowerCase().trim(), nome = N[s] || cap(o.utm_source);
+      return o.utm_medium ? nome + " · " + cap(o.utm_medium) : nome;
+    }
+    if(o.gclid) return "Google Ads";
+    if(o.fbclid) return "Facebook/Instagram";
+    var h = ""; try{ h = o.referrer ? new URL(o.referrer).hostname.replace(/^www\./,"") : ""; }catch(e){}
+    if(!h) return "Direto (link sem rastreio)";
+    if(/linkedin\.|lnkd\.in/.test(h)) return "LinkedIn";
+    if(/instagram\./.test(h)) return "Instagram";
+    if(/facebook\.|fb\.com|fb\.me/.test(h)) return "Facebook";
+    if(/whatsapp\./.test(h)) return "WhatsApp";
+    if(/(^|\.)google\./.test(h)) return "Google (busca)";
+    if(/bing\.|duckduckgo|yahoo/.test(h)) return "Busca na internet";
+    if(/v4company\.com|v4lima\.com/.test(h)) return "Site V4";
+    if(/inhire/.test(h)) return "InHire";
+    return "Outro site: " + h;
+  }
 })();
 </script>
 </head>
